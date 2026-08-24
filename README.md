@@ -1,2 +1,49 @@
-# SocialMind
-Context-aware, mood-adaptive content recommendation system for social media — built for TEKNOFEST's N'Sosyal Innovation Competition (Social AI theme).      
+# Social Mind
+
+**Context-aware, mood-adaptive content recommendation system for social media**
+Built for TEKNOFEST's N'Sosyal Innovation Competition (Social AI theme), 2026.
+
+## Team
+Maryam & Ahlam — AI Engineering
+
+## Project Summary
+Social Mind is a Social AI-based adaptive recommendation algorithm for NSosyal. Rather than reacting to negative content with a blunt swap to generic positive content, the system:
+
+1. Analyzes the **topic and emotional context** of content a user engages with (e.g., academic stress, relationship difficulties, anxiety about the future)
+2. Combines this with **behavioral signals** (viewing duration, repeated topic engagement, time of use — with particular attention to late-night usage, ~23:00–02:00)
+3. Gradually shifts subsequent recommendations toward context-appropriate, constructive content — without an abrupt or disruptive feed change
+
+The system does not diagnose psychological or medical conditions. It aims to reduce continued exposure to emotionally distressing content and create a more supportive digital browsing environment.
+
+## Tech Stack
+- **Language:** Python (primary), R (statistical analysis)
+- **Sentiment/context model:** BERTurk-Social (Turkish, social-media-tuned language model)
+- **Dataset:** [Winvoker Turkish Sentiment Analysis Dataset](https://huggingface.co/datasets/winvoker/turkish-sentiment-analysis-dataset) (492,782 labeled sentences)
+- **Prototype interface:** Streamlit
+- **Behavioral data:** Simulated (real NSosyal usage data not available to the team — clearly disclosed as such in the technical report)
+
+## Repository Structure
+```
+├── data/
+│   └── prepare_data.py       # Loads + cleans + splits the Winvoker dataset
+├── model/
+│   ├── sentiment_model.py    # BERTurk-Social fine-tuning
+│   └── evaluate.py           # Test-set evaluation (accuracy, precision, recall, F1)
+├── notebooks/                # Exploratory analysis
+├── requirements.txt
+└── README.md
+```
+
+## Setup
+```bash
+pip install -r requirements.txt
+python data/prepare_data.py
+python model/sentiment_model.py
+python model/evaluate.py
+```
+
+## Status
+🚧 Prototype in active development for TEKNOFEST N'Sosyal Innovation Competition, Technical Report stage (Aug 2026).
+
+## Competition
+[TEKNOFEST N'Sosyal Innovation Competition](https://www.teknofest.org/en/competitions/nsosyal-innovation-competition/)
