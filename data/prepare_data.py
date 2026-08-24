@@ -13,6 +13,10 @@ import pandas as pd
 from datasets import load_dataset
 from sklearn.model_selection import train_test_split
 
+# Winvoker's raw "label" column is the string "Positive" / "Negative" / "Notr".
+# Map to integer class ids matching NUM_LABELS in model/sentiment_model.py.
+LABEL2ID = {"Negative": 0, "Notr": 1, "Positive": 2}
+
 
 def load_raw_dataset():
     """Load the Winvoker Turkish sentiment dataset from Hugging Face."""
@@ -46,6 +50,10 @@ def prepare_dataset(save_path: str = "data/processed_dataset.csv"):
     df["clean_text"] = df[text_col].apply(clean_text)
     df = df.drop_duplicates(subset=["clean_text"])
     df = df[df["clean_text"].str.len() > 0]
+
+    df[label_col] = df[label_col].map(LABEL2ID)
+    df = df.dropna(subset=[label_col])
+    df[label_col] = df[label_col].astype(int)
 
     # 70 / 15 / 15 split as described in Section 3.2 of the technical report
     train_df, temp_df = train_test_split(
