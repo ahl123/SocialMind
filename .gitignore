@@ -10,7 +10,7 @@ data/processed_dataset.csv
 
 # Model artifacts (large, regenerable via model/sentiment_model.py)
 model/checkpoints/
-model/social_mind_sentiment_model/
+model/social_mind_sentiment_model*/
 
 .ipynb_checkpoints/
 *.log

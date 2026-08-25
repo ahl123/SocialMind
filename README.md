@@ -44,24 +44,26 @@ python model/evaluate.py
 
 ## Results
 
-BERTurk-Social (`YSKartal/berturk-social-5m`) fine-tuned for 4 epochs on the Winvoker Turkish Sentiment dataset (307,238 train / 65,837 validation / 65,837 test rows, 70/15/15 split). Best checkpoint selected by validation F1 (epoch 3). Metrics below are on the held-out **test set** (never seen during training):
+BERTurk-Social (`YSKartal/berturk-social-5m`) fine-tuned for 4 epochs on the Winvoker Turkish Sentiment dataset (307,238 train / 65,837 validation / 65,837 test rows, 70/15/15 split). Metrics below are on the held-out **test set** (never seen during training).
 
-| Metric (weighted avg) | Score |
-|---|---|
-| Accuracy | 0.9565 |
-| Precision | 0.9552 |
-| Recall | 0.9565 |
-| F1-score | 0.9553 |
+Two versions were trained: a plain fine-tune, and a version using balanced class weighting in the loss function (`WeightedTrainer` in `model/sentiment_model.py`) to address the dataset's class imbalance (negative is only ~11.5% of examples).
+
+| Metric (weighted avg) | Unweighted | Class-weighted |
+|---|---|---|
+| Accuracy | 0.9565 | 0.9548 |
+| Precision | 0.9552 | 0.9539 |
+| Recall | 0.9565 | 0.9548 |
+| F1-score | 0.9553 | 0.9542 |
 
 Per-class breakdown:
 
-| Class | Precision | Recall | F1 | Support |
-|---|---|---|---|---|
-| Negative | 0.8651 | 0.7535 | 0.8054 | 7,581 |
-| Neutral | 0.9971 | 0.9971 | 0.9971 | 23,046 |
-| Positive | 0.9472 | 0.9736 | 0.9602 | 35,210 |
+| Class | Unweighted P/R/F1 | Class-weighted P/R/F1 | Support |
+|---|---|---|---|
+| Negative | 0.8651 / 0.7535 / 0.8054 | 0.8319 / **0.7792** / 0.8047 | 7,581 |
+| Neutral | 0.9971 / 0.9971 / 0.9971 | 0.9964 / 0.9977 / 0.9971 | 23,046 |
+| Positive | 0.9472 / 0.9736 / 0.9602 | 0.9524 / 0.9646 / 0.9584 | 35,210 |
 
-**Note:** the negative class is the weakest, with notably lower recall (0.75) — it's also the smallest class in the dataset (7,581 of 65,837 test rows, ~11.5%), and most of its errors are misclassified as positive (1,854 of 7,581). Since detecting negative/distressing content correctly is central to Social Mind's purpose, this class imbalance is worth addressing in future work (e.g. class weighting or oversampling) rather than optimizing for overall accuracy alone.
+**Takeaway:** class weighting raised negative-class recall (0.75 → 0.78 — it catches more real negative posts) at the cost of precision (0.87 → 0.83 — slightly more false positives), leaving negative F1 essentially flat and overall accuracy marginally lower. For Social Mind's use case (catching distressing content), trading some precision for recall is arguably the right direction even though the aggregate F1 doesn't show it — missing genuine distress is worse than an occasional false alarm. The unweighted checkpoint is kept locally at `model/social_mind_sentiment_model_unweighted/` (not committed — build artifact) for comparison. Further improvement (stronger weighting, oversampling) is possible but wasn't pursued further here.
 
 ## Status
 🚧 Prototype in active development for TEKNOFEST N'Sosyal Innovation Competition, Technical Report stage (Aug 2026).

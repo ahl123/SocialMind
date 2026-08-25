@@ -12,6 +12,7 @@ and YSKartal, https://github.com/ibahadiraltun/nededimben)
 import numpy as np
 import pandas as pd
 import torch
+import torch.nn as nn
 from datasets import Dataset
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 from transformers import (
@@ -38,6 +39,32 @@ def tokenize_function(examples, tokenizer):
     return tokenizer(
         examples["clean_text"], padding="max_length", truncation=True, max_length=128
     )
+
+
+class WeightedTrainer(Trainer):
+    """Trainer that applies per-class loss weights to counteract the Winvoker
+    dataset's class imbalance (negative examples are ~11% of the data and
+    were under-detected by the unweighted model — 0.75 recall vs 0.97+ for
+    the other two classes)."""
+
+    def __init__(self, *args, class_weights=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.class_weights = class_weights
+
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        labels = inputs.pop("labels")
+        outputs = model(**inputs)
+        logits = outputs.logits
+        loss_fct = nn.CrossEntropyLoss(weight=self.class_weights.to(logits.device))
+        loss = loss_fct(logits.view(-1, model.config.num_labels), labels.view(-1))
+        return (loss, outputs) if return_outputs else loss
+
+
+def compute_class_weights(labels):
+    """Balanced class weights: weight_i = n_samples / (n_classes * count_i)."""
+    counts = np.bincount(labels, minlength=NUM_LABELS)
+    weights = len(labels) / (NUM_LABELS * counts)
+    return torch.tensor(weights, dtype=torch.float32)
 
 
 def compute_metrics(eval_pred):
@@ -76,12 +103,15 @@ def train_model(train_csv="data/train.csv", val_csv="data/validation.csv"):
         metric_for_best_model="f1",
     )
 
-    trainer = Trainer(
+    class_weights = compute_class_weights(train_df["label"].to_numpy())
+
+    trainer = WeightedTrainer(
         model=model,
         args=training_args,
         train_dataset=train_ds,
         eval_dataset=val_ds,
         compute_metrics=compute_metrics,
+        class_weights=class_weights,
         # Early stopping, as described in Section 3.2 overfitting-prevention plan
         callbacks=[EarlyStoppingCallback(early_stopping_patience=2)],
     )
